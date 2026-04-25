@@ -6,6 +6,14 @@ import '../../services/driver_api_service.dart';
 import 'dart:async';
 import 'package:geolocator/geolocator.dart';
 
+/// Singleton pour persister l'état online/offline entre les navigations
+class AppState {
+  AppState._();
+  static final AppState _instance = AppState._();
+  static AppState get instance => _instance;
+  bool isOnline = true;
+}
+
 class DriverDashboard extends StatefulWidget {
   const DriverDashboard({Key? key}) : super(key: key);
 
@@ -14,7 +22,8 @@ class DriverDashboard extends StatefulWidget {
 }
 
 class _DriverDashboardState extends State<DriverDashboard> {
-  bool _isOnline = true;
+  bool get _isOnline => AppState.instance.isOnline;
+  set _isOnline(bool v) => AppState.instance.isOnline = v;
   int? _expandedRequestId;
   Timer? _locationTimer;
   LatLng? _currentPosition;
@@ -170,10 +179,21 @@ class _DriverDashboardState extends State<DriverDashboard> {
             ),
             const SizedBox(height: 16),
             InkWell(
-              onTap: () {
-                setState(() {
-                  _isOnline = !_isOnline;
-                });
+              onTap: () async {
+                final newStatus = !_isOnline;
+                setState(() => _isOnline = newStatus);
+                try {
+                  await _apiService.updateStatus(newStatus);
+                } catch (_) {}
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(newStatus
+                        ? '✅ Vous êtes Online — en attente de courses'
+                        : '🔴 Vous êtes Offline — aucune course reçue'),
+                    backgroundColor: newStatus ? const Color(0xFF22C55E) : const Color(0xFF333333),
+                    duration: const Duration(seconds: 2),
+                  ));
+                }
               },
               child: Container(
                 width: double.infinity,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../auth/driver_layout.dart';
 import '../../services/driver_api_service.dart';
+import 'driver_active_ride.dart';
 
 class DriverRequests extends StatefulWidget {
   const DriverRequests({Key? key}) : super(key: key);
@@ -242,8 +243,15 @@ class _DriverRequestsState extends State<DriverRequests> {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('✅ Course acceptée !'),
+                                      content: Text('✅ Course acceptée ! Redirection...'),
                                       backgroundColor: Color(0xFF22C55E),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                  // Naviguer vers Active Ride et forcer le rechargement
+                                  Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder: (_) => const DriverActiveRide(),
                                     ),
                                   );
                                 }

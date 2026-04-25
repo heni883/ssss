@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 
 class DriverApiService {
   static String get baseUrl {
@@ -128,13 +128,16 @@ class DriverApiService {
 
   Future<Map<String, dynamic>?> getActiveRide() async {
     final response = await http.get(Uri.parse('$baseUrl/rides/active'), headers: await _getHeaders());
+    debugPrint('[API] getActiveRide status: ${response.statusCode}');
+    debugPrint('[API] getActiveRide body: ${response.body}');
     if (response.statusCode == 200) {
       final jsonResponse = json.decode(response.body);
       // FastAPI renvoie 'null' si l'endpoint retourne None
       if (jsonResponse == null) return null;
-      return jsonResponse;
+      return jsonResponse as Map<String, dynamic>;
     } else {
-      throw Exception('Failed to load active ride');
+      debugPrint('[API] getActiveRide ERROR: ${response.statusCode} - ${response.body}');
+      throw Exception('Failed to load active ride: ${response.statusCode}');
     }
   }
 }

@@ -227,15 +227,16 @@ def get_active_ride(db: Session, current_user: User) -> dict:
         request_id = ride_log.request_id
     else:
         # Chercher une acceptée mais pas encore démarrée
-        assignment = db.query(RideAssignment).filter(
+        assignments = db.query(RideAssignment).filter(
             RideAssignment.taxi_id == taxi.taxi_id,
             RideAssignment.status == AssignmentStatusEnum.accepted
-        ).first()
-        if assignment:
-            # Vérifier que le statut de la requête est bien 'accepted'
+        ).order_by(RideAssignment.request_id.desc()).all()
+        
+        for assignment in assignments:
             ride_req = db.query(RideRequest).filter(RideRequest.request_id == assignment.request_id).first()
             if ride_req and ride_req.status == RequestStatusEnum.accepted:
                 request_id = assignment.request_id
+                break
                 
     if not request_id:
         return None
